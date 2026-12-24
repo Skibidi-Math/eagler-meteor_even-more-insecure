@@ -106,7 +106,9 @@ public final class Flamethrower extends MeteorModule {
             breakBlock(game, self, x, y, z);
             return true;
         }
-        if (ticks++ < igniteDelay.get() || !feet.isAir() || !world.block(x, y - 1, z).isSolid()) {
+        if (ticks++ < igniteDelay.get()
+                || !feet.isAir()
+                || !world.block(x, y - 1, z).isSolid()) {
             return false;
         }
         if (rotate.get()) {

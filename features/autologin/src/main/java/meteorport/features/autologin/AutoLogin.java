@@ -43,9 +43,8 @@ public final class AutoLogin extends MeteorModule {
             .describedAs("The password to register with, shared per server; blank makes one.");
 
     /** The generated passwords, one {@code address password} line per server. */
-    private final StringSetting saved = settings()
-            .add(new StringSetting("saved", "Saved passwords", ""))
-            .hidden();
+    private final StringSetting saved =
+            settings().add(new StringSetting("saved", "Saved passwords", "")).hidden();
 
     private String currentServer = "";
 
