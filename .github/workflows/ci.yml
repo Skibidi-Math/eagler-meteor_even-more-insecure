@@ -124,7 +124,21 @@ jobs:
       # where the browser build is compiled, which needs more memory (a 20 GB heap) than a hosted
       # runner has.
       - name: Build and check
-        run: ./gradlew check
+        run: |
+          set -o pipefail
+          ./gradlew check --continue --console=plain 2>&1 | tee check.log
+      - name: Show failures as annotations (temporary)
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import re
+          lines = open('check.log', errors='replace').read().splitlines()
+          keep = [l for l in lines if not re.match(r'(> Task|Download|\s*$)', l)]
+          text = '\n'.join(keep)[-36000:]
+          for i in range(0, len(text), 4000):
+              part = text[i:i + 4000].replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+              print(f'::error title=log{i // 4000}::{part}')
+          PY
       # Translates every shader the game can compile to GLSL ES 3.00 for the WebGL2 backend, and has
       # glslang compile and link each program (required in CI). Seconds, unlike the browser build.
       # The output holds translated Mojang shaders: it stays on the runner and is never uploaded.
